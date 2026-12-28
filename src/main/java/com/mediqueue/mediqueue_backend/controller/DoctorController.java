@@ -43,9 +43,10 @@ public class DoctorController {
 
     @PostMapping("/{id}/schedules")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<DoctorSchedule> saveSchedule(@PathVariable Long id,
-                                                       @RequestBody ScheduleRequest req) {
-        return ResponseEntity.ok(doctorService.saveSchedule(id, req));
+    public ResponseEntity<Void> saveSchedule(@PathVariable Long id,
+                                             @RequestBody ScheduleRequest req) {
+        doctorService.saveSchedule(id, req);
+        return ResponseEntity.ok().build();
     }
 
     @GetMapping("/{id}/slots")

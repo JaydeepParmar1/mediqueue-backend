@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -120,19 +121,17 @@ public class DoctorService {
         return scheduleRepo.save(schedule);
     }
 
-    // --- On-the-fly Slot Generation ---
     @Transactional(readOnly = true)
     public List<SlotResponse> getAvailableSlots(Long doctorId, LocalDate date) {
         Optional<DoctorSchedule> scheduleOpt =
                 scheduleRepo.findByDoctorIdAndDayOfWeek(doctorId, date.getDayOfWeek());
 
         if (scheduleOpt.isEmpty()) {
-            return List.of(); // Doctor does not work on this day
+            return List.of();
         }
 
         DoctorSchedule schedule = scheduleOpt.get();
 
-        // Collect already-booked slot times (ignore CANCELLED appointments)
         Set<LocalTime> bookedTimes = new HashSet<>();
         for (Appointment appt : appointmentRepo.findByDoctorIdAndAppointmentDate(doctorId, date)) {
             if (appt.getSlotTime() != null && appt.getStatus() != AppointmentStatus.CANCELLED) {
@@ -140,12 +139,14 @@ public class DoctorService {
             }
         }
 
+        LocalDateTime cutoff = LocalDateTime.now().plusHours(1);
         List<SlotResponse> slots = new ArrayList<>();
         LocalTime current = schedule.getStartTime();
         int step = schedule.getSlotMinutes();
 
         while (current.plusMinutes(step).compareTo(schedule.getEndTime()) <= 0) {
-            boolean isAvailable = !bookedTimes.contains(current);
+            LocalDateTime slotDateTime = LocalDateTime.of(date, current);
+            boolean isAvailable = !slotDateTime.isBefore(cutoff) && !bookedTimes.contains(current);
             slots.add(new SlotResponse(current, isAvailable));
             current = current.plusMinutes(step);
         }

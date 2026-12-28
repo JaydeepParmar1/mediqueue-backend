@@ -1,5 +1,6 @@
 package com.mediqueue.mediqueue_backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -42,6 +43,7 @@ public class Doctor {
     @Column(nullable = false)
     private Boolean queuePaused = false;
 
+    @JsonIgnore
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "doctor_specializations",

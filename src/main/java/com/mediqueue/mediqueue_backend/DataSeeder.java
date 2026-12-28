@@ -16,7 +16,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Set;
 
-@Component
+
 public class DataSeeder implements CommandLineRunner {
 
     private final UserRepository userRepo;
